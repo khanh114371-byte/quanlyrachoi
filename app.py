@@ -2,7 +2,7 @@ import sqlite3
 from datetime import datetime
 from flask import Blueprint, Flask, jsonify, render_template_string, request
 
-app = Flask(_name_)
+app = Flask(__name__)
 DB_PATH = "playtime.db"
 
 
@@ -80,7 +80,7 @@ def sync_timers(conn):
 # ==========================================
 # BLUEPRINT GIAO DIỆN HỌC SINH (/student)
 # ==========================================
-student_bp = Blueprint("student_timer", _name_)
+student_bp = Blueprint("student_timer", __name__)
 
 STUDENT_HTML = """
 <!DOCTYPE html>
@@ -145,20 +145,20 @@ STUDENT_HTML = """
       const s = Math.max(0, Math.floor(sec));
       const m = String(Math.floor(s / 60)).padStart(2, "0");
       const r = String(s % 60).padStart(2, "0");
-      return ${m}:${r};
+      return `${m}:${r}`;
     }
 
     function renderSelect() {
       const sel = document.getElementById("student-select");
       if (!students.length) {
-        sel.innerHTML = <option value="">Chưa có học sinh</option>;
+        sel.innerHTML = `<option value="">Chưa có học sinh</option>`;
         return;
       }
       if (!selectedId || !students.some(s => s.id === selectedId)) {
         selectedId = students[0].id;
       }
       sel.innerHTML = students.map(s =>
-        <option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${formatTime(s.remaining_seconds)})</option>
+        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${formatTime(s.remaining_seconds)})</option>`
       ).join("");
     }
 
@@ -215,14 +215,14 @@ STUDENT_HTML = """
       busy = true;
       renderKiosk();
       try {
-        const res = await fetch(/api/students/${st.id}/session, {
+        const res = await fetch(`/api/students/${st.id}/session`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action })
         });
         const data = await res.json();
         document.getElementById("k-msg").textContent = res.ok
-          ? (action === "start" ? Đã bật đồng hồ cho ${st.name} : Đã tắt đồng hồ cho ${st.name})
+          ? (action === "start" ? `Đã bật đồng hồ cho ${st.name}` : `Đã tắt đồng hồ cho ${st.name}`)
           : (data.error || "Có lỗi xảy ra");
         await fetchState();
       } finally {
@@ -384,7 +384,7 @@ HTML_TEMPLATE = """
       const s = Math.max(0, Math.floor(sec));
       const m = String(Math.floor(s / 60)).padStart(2, "0");
       const r = String(s % 60).padStart(2, "0");
-      return ${m}:${r};
+      return `${m}:${r}`;
     }
 
     function getStatusInfo(st) {
@@ -441,17 +441,17 @@ HTML_TEMPLATE = """
       students = data.students;
       render();
       document.getElementById("log-list").innerHTML = data.logs.map(l =>
-        <div class="log-item"><strong>[${l.created_at}]</strong> ${l.student_name}: ${l.action}</div>
+        `<div class="log-item"><strong>[${l.created_at}]</strong> ${l.student_name}: ${l.action}</div>`
       ).join("");
     }
 
     async function toggleTimer(id) {
-      await fetch(/api/students/${id}/toggle, { method: "POST" });
+      await fetch(`/api/students/${id}/toggle`, { method: "POST" });
       await fetchState();
     }
 
     async function adjustMinutes(id, delta) {
-      await fetch(/api/students/${id}/adjust, {
+      await fetch(`/api/students/${id}/adjust`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ minutes: delta })
@@ -460,7 +460,7 @@ HTML_TEMPLATE = """
     }
 
     async function deleteStudent(id) {
-      await fetch(/api/students/${id}, { method: "DELETE" });
+      await fetch(`/api/students/${id}`, { method: "DELETE" });
       await fetchState();
     }
 
@@ -610,5 +610,5 @@ def delete_student(student_id):
 
 init_db()
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
